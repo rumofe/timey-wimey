@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timey-Wimey · Guía de pilotaje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#04050e; --void2:#080c22; --panel:#0d1330; --panel2:#111a40;
+    --tardis:#1b3a8f; --tardis2:#2f6ad6; --tardis-glow:#5fa0ff;
+    --gold:#e9b949; --gold-soft:#f3dd9a;
+    --text:#e8edfb; --muted:#94a0c6; --line:rgba(120,150,230,.18);
+    --danger:#ff6b82; --good:#54d99a; --warn:#ffc861;
+    --ff-disp:'Orbitron',sans-serif; --ff-body:'Sora',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--ff-body); color:var(--text); background:var(--void);
+    line-height:1.65; overflow-x:hidden; position:relative;
+  }
+  /* ---------- Time-vortex background ---------- */
+  .vortex{position:fixed; inset:-30%; z-index:-3; pointer-events:none;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(95,160,255,.16), transparent 45%),
+      conic-gradient(from 0deg at 50% 45%, #0b1640, #15265f, #0a1438, #1a2f72, #0b1640);
+    filter:blur(8px) saturate(120%); animation:spin 90s linear infinite;}
+  .vortex2{position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background:
+      radial-gradient(circle at 18% 22%, rgba(233,185,73,.10), transparent 30%),
+      radial-gradient(circle at 82% 70%, rgba(47,106,214,.18), transparent 35%),
+      radial-gradient(circle at 50% 50%, transparent 55%, var(--void) 100%);}
+  .grain{position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+  @keyframes shimmer{to{background-position:200% center}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+  .wrap{max-width:1080px; margin:0 auto; padding:0 22px}
+
+  /* ---------- Hero ---------- */
+  header.hero{min-height:92vh; display:flex; flex-direction:column; justify-content:center;
+    align-items:center; text-align:center; padding:60px 22px; position:relative}
+  .tardis{width:90px; height:150px; position:relative; margin-bottom:26px; animation:float 6s ease-in-out infinite;
+    filter:drop-shadow(0 0 24px rgba(95,160,255,.55))}
+  .tardis .box{position:absolute; inset:0; background:linear-gradient(#2f6ad6,#1b3a8f);
+    border:3px solid #0a1f4d; border-radius:4px}
+  .tardis .roof{position:absolute; top:-10px; left:-6px; right:-6px; height:14px;
+    background:#16306f; border:3px solid #0a1f4d; border-radius:3px}
+  .tardis .lamp{position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+    width:10px; height:12px; background:var(--gold); border-radius:50% 50% 3px 3px;
+    box-shadow:0 0 16px var(--gold); animation:pulse 2.4s ease-in-out infinite}
+  .tardis .win{position:absolute; top:14px; left:12px; right:12px; height:34px;
+    background:rgba(180,210,255,.25); border:2px solid #0a1f4d;
+    background-image:linear-gradient(rgba(10,31,77,.9) 2px,transparent 2px),linear-gradient(90deg,rgba(10,31,77,.9) 2px,transparent 2px);
+    background-size:50% 50%}
+  .tardis .sign{position:absolute; top:54px; left:8px; right:8px; height:13px; background:#0a1f4d;
+    font-family:var(--ff-disp); font-size:5px; color:var(--gold-soft); display:flex; align-items:center; justify-content:center; letter-spacing:.5px}
+  .kicker{font-family:var(--ff-disp); font-size:.72rem; letter-spacing:.42em; color:var(--gold);
+    text-transform:uppercase; margin-bottom:18px; animation:fadeUp .8s .1s both}
+  h1{font-family:var(--ff-disp); font-weight:900; line-height:1; font-size:clamp(2.6rem,9vw,5.6rem);
+    background:linear-gradient(100deg,#fff,var(--tardis-glow),var(--gold-soft),#fff);
+    background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:fadeUp .8s .25s both, shimmer 7s linear infinite; text-shadow:0 0 60px rgba(95,160,255,.25)}
+  .sub{max-width:640px; color:var(--muted); font-size:1.06rem; margin:22px auto 0; animation:fadeUp .8s .4s both}
+  .badges{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:30px; animation:fadeUp .8s .55s both}
+  .badge{font-family:var(--ff-disp); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase;
+    padding:8px 15px; border:1px solid var(--line); border-radius:40px; color:var(--gold-soft);
+    background:rgba(20,30,70,.5); backdrop-filter:blur(6px)}
+  .pip{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle;box-shadow:0 0 8px currentColor}
+  .pw{background:#f7f4e0;color:#f7f4e0}.pu{background:#5fa0ff;color:#5fa0ff}.pr{background:#ff7a5c;color:#ff7a5c}
+
+  /* ---------- Sections ---------- */
+  section{padding:64px 0; position:relative}
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease}
+  .reveal.in{opacity:1; transform:none}
+  .eyebrow{font-family:var(--ff-disp); font-size:.7rem; letter-spacing:.34em; color:var(--gold);
+    text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:12px}
+  .eyebrow::before{content:""; width:34px; height:1px; background:var(--gold); display:inline-block}
+  h2{font-family:var(--ff-disp); font-weight:700; font-size:clamp(1.7rem,4.4vw,2.7rem); line-height:1.1; margin-bottom:18px}
+  h3{font-family:var(--ff-disp); font-weight:500; font-size:1.15rem; margin:0 0 8px; color:var(--gold-soft)}
+  p{color:#d4dcf2; margin-bottom:14px}
+  p.lead{font-size:1.12rem; color:var(--text)}
+  strong{color:#fff}
+  em{color:var(--gold-soft); font-style:normal; font-weight:500}
+  .hl{color:var(--tardis-glow); font-weight:600}
+
+  /* panels & grids */
+  .panel{background:linear-gradient(160deg,var(--panel),var(--panel2)); border:1px solid var(--line);
+    border-radius:18px; padding:24px 26px; box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .grid{display:grid; gap:18px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+
+  .mech{border-left:3px solid var(--tardis2)}
+  .mech.add{border-left-color:var(--good)} .mech.rem{border-left-color:var(--gold)}
+  .tag{display:inline-block; font-family:var(--ff-disp); font-size:.6rem; letter-spacing:.1em;
+    padding:4px 9px; border-radius:30px; text-transform:uppercase; margin-bottom:10px}
+  .tag.u{background:rgba(95,160,255,.16);color:var(--tardis-glow)}
+  .tag.g{background:rgba(84,217,154,.16);color:var(--good)}
+  .tag.y{background:rgba(233,185,73,.16);color:var(--gold)}
+
+  /* counter chip animation */
+  .counter{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,var(--gold-soft),var(--gold));color:#2a1c00;font-weight:700;font-size:.78rem;
+    margin:0 3px;box-shadow:0 0 12px rgba(233,185,73,.6);animation:pulse 2.6s ease-in-out infinite}
+
+  /* ---------- Card gallery ---------- */
+  .gallery{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:20px}
+  .mtgcard{display:flex; flex-direction:column; opacity:0; transform:translateY(20px) scale(.97);
+    transition:opacity .6s, transform .6s; transition-delay:calc(var(--i,0)*60ms)}
+  .mtgcard.in{opacity:1; transform:none}
+  .cardframe{position:relative; border-radius:13px; overflow:hidden; aspect-ratio:488/680;
+    background:linear-gradient(160deg,#13183a,#0a0e24); border:1px solid var(--line);
+    box-shadow:0 12px 28px rgba(0,0,0,.5); transition:transform .35s ease, box-shadow .35s ease, border-color .35s}
+  .cardframe img{width:100%; height:100%; object-fit:cover; display:block}
+  .mtgcard:hover .cardframe{transform:translateY(-8px) rotate(-1deg) scale(1.03);
+    box-shadow:0 22px 46px rgba(47,106,214,.4); border-color:var(--tardis-glow)}
+  .ph{position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:14px; gap:8px}
+  .ph span{font-family:var(--ff-disp); font-size:.82rem; color:var(--gold-soft)}
+  .ph small{color:var(--muted); font-size:.66rem}
+  .mtgcard.failed .ph{display:flex}
+  .mtgcard figcaption{padding:11px 4px 0; font-size:.82rem; color:var(--muted)}
+  .mtgcard figcaption b{color:var(--gold-soft); font-family:var(--ff-disp); font-size:.74rem; display:block; margin-bottom:3px; font-weight:500}
+
+  /* commander spotlight */
+  .spot{display:grid; grid-template-columns:200px 1fr; gap:26px; align-items:center}
+  @media(max-width:680px){.spot{grid-template-columns:1fr}}
+
+  /* timeline */
+  .timeline{position:relative; padding-left:34px}
+  .timeline::before{content:""; position:absolute; left:9px; top:6px; bottom:6px; width:2px;
+    background:linear-gradient(var(--tardis2),var(--gold))}
+  .tl{position:relative; margin-bottom:26px}
+  .tl::before{content:""; position:absolute; left:-33px; top:4px; width:16px; height:16px; border-radius:50%;
+    background:var(--void); border:3px solid var(--tardis2); box-shadow:0 0 14px var(--tardis-glow)}
+  .tl .turn{font-family:var(--ff-disp); color:var(--gold); font-size:.78rem; letter-spacing:.1em}
+
+  /* matchup cards */
+  .match{background:linear-gradient(160deg,var(--panel),var(--panel2)); border:1px solid var(--line);
+    border-radius:16px; padding:22px 24px; border-top:3px solid var(--tardis2)}
+  .match h3{display:flex;align-items:center;gap:10px}
+  .match .ic{font-size:1.3rem}
+  .risk,.plan{display:flex; gap:10px; margin-top:12px; font-size:.93rem}
+  .risk .lbl,.plan .lbl{font-family:var(--ff-disp); font-size:.6rem; letter-spacing:.08em; text-transform:uppercase;
+    padding:3px 8px; border-radius:20px; height:fit-content; white-space:nowrap}
+  .risk .lbl{background:rgba(255,107,130,.15); color:var(--danger)}
+  .plan .lbl{background:rgba(84,217,154,.15); color:var(--good)}
+  .keycards{margin-top:14px; font-size:.82rem; color:var(--muted)}
+  .keycards b{color:var(--gold-soft)}
+
+  ul.clean{list-style:none; padding:0}
+  ul.clean li{padding:9px 0 9px 26px; position:relative; border-bottom:1px solid var(--line); color:#d4dcf2}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"◇"; position:absolute; left:0; color:var(--gold); top:9px}
+  .err li::before{content:"✕"; color:var(--danger)}
+
+  /* table */
+  table{width:100%; border-collapse:collapse; font-size:.92rem; overflow:hidden; border-radius:14px}
+  th,td{text-align:left; padding:13px 16px; border-bottom:1px solid var(--line)}
+  th{font-family:var(--ff-disp); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); background:rgba(20,30,70,.5)}
+  tr:hover td{background:rgba(47,106,214,.08)}
+  td:first-child{color:var(--gold-soft); font-weight:500}
+
+  footer{text-align:center; padding:50px 22px 70px; color:var(--muted); font-size:.84rem; border-top:1px solid var(--line); margin-top:30px}
+  .legal{max-width:640px; margin:14px auto 0; font-size:.74rem; opacity:.7}
+  ::selection{background:var(--gold);color:#1a1200}
+</style>
+</head>
+<body>
+<div class="vortex"></div><div class="vortex2"></div><div class="grain"></div>
+
+<header class="hero">
+  <div class="tardis">
+    <div class="lamp"></div><div class="roof"></div><div class="box"></div>
+    <div class="win"></div><div class="sign">POLICE BOX</div>
+  </div>
+  <div class="kicker">Universes Beyond · Doctor Who</div>
+  <h1>Timey-Wimey</h1>
+  <p class="sub">Guía completa de pilotaje del precon <strong>sin modificar</strong>. Cómo funciona, qué priorizar turno a turno, y cómo ganar contra cada tipo de mazo.</p>
+  <div class="badges">
+    <span class="badge"><span class="pip pw"></span><span class="pip pu"></span><span class="pip pr"></span>Jeskai</span>
+    <span class="badge">El Décimo Doctor + Rose Tyler</span>
+    <span class="badge">Contadores de tiempo</span>
+    <span class="badge">Bracket ~3 · Casual</span>
+  </div>
+</header>
+
+<section class="wrap reveal">
+  <div class="eyebrow">La idea en una frase</div>
+  <h2>Acumula tiempo, manipúlalo, mata con Rose</h2>
+  <p class="lead">Llenas el tablero de <span class="hl">contadores de tiempo</span> y los mueves a voluntad con <em>viaje en el tiempo</em> para: (a) lanzar gratis tus hechizos <em>suspendidos</em> en el momento perfecto, (b) mantener vivas tus criaturas con <em>esfumarse</em>, y (c) <strong>engordar a Rose Tyler hasta matar por daño de comandante</strong> (21 de daño). Rose es el plan A; todo lo demás existe para alimentarla y protegerla.</p>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Mecánicas — domínalas primero</div>
+  <h2>Las tres palabras clave del tiempo</h2>
+  <p>Todo el mazo gira en torno a los <strong>contadores de tiempo</strong> <span class="counter">●</span> y a tres mecánicas que los usan. La regla mental: <em>quitas</em> contadores de lo que quieres lanzar/disparar <strong>ya</strong>, y <em>añades</em> a lo que quieres conservar o que premia tenerlos.</p>
+  <div class="grid g3" style="margin-top:8px">
+    <div class="panel mech rem">
+      <span class="tag y">Suspender</span>
+      <h3>Suspend</h3>
+      <p>En vez de lanzar la carta desde la mano, pagas su coste de suspender y la exilias con varios contadores. Cada mantenimiento quitas uno; al quitar el último, la lanzas <strong>gratis y con prisa</strong>. Es rampa de tempo: pagas barato ahora, juegas después.</p>
+    </div>
+    <div class="panel mech add">
+      <span class="tag g">Esfumarse</span>
+      <h3>Vanishing</h3>
+      <p>La criatura entra con contadores y pierde uno cada mantenimiento; al llegar a cero <strong>se sacrifica</strong>. Aquí haces lo contrario: <em>añades</em> contadores para que no muera nunca. Ej.: <em>Flesh Duplicate</em>.</p>
+    </div>
+    <div class="panel mech">
+      <span class="tag u">Mecánica nueva</span>
+      <h3>Viaje en el tiempo</h3>
+      <p>Por <strong>cada</strong> carta suspendida tuya <strong>y cada</strong> permanente con contador, eliges <strong>de forma independiente</strong> añadir, quitar o no hacer nada. La decisión es por objeto, no global. Es la habilidad más importante del mazo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Los comandantes</div>
+  <h2>A quién sacas de la zona de mando</h2>
+  <p>El emparejamiento por defecto — y el mejor para ganar — es <strong>El Décimo Doctor + Rose Tyler</strong>, unidos por <em>compañera del Doctor</em> (puedes tener dos comandantes si uno es el Doctor). Con esta pareja no es raro pegar 5–9 de daño de comandante en el turno 3–4.</p>
+  <div class="panel" style="margin-bottom:18px">
+    <div class="spot">
+      <div class="gallery" id="cmd-main" style="grid-template-columns:1fr"></div>
+      <div>
+        <h3>El motor: Décimo + Rose</h3>
+        <p><strong>El Décimo Doctor</strong> (<em>Allons-y!</em>): con cada ataque tuyo exilia del tope hasta una no-tierra, le pone <span class="counter">3</span> contadores y le da suspender. Alimenta el tablero de contadores <strong>sin tener que atacar él mismo</strong>. Su activada <em>Timey-Wimey</em> (~7 manás, velocidad de conjuro) te deja <strong>viajar en el tiempo tres veces seguidas</strong>: el turno que la activas, sueltas de golpe el board wipe suspendido o la bomba que guardabas.</p>
+        <p><strong>Rose Tyler</strong> (2 manás): gana <span class="hl">+1/+1 por cada contador de tiempo</span> que tenga. Al atacar (<em>Bad Wolf</em>) se pone un contador por cada carta suspendida tuya <strong>y</strong> cada otro permanente con contador. Se hace gigante en uno o dos ataques, cuesta solo 2 (vuelve enseguida si te la matan) y es tu condición de victoria. Es <strong>"matar a la vista"</strong>: protégela.</p>
+      </div>
+    </div>
+  </div>
+  <h3 style="margin:24px 0 6px">Comandantes alternativos (también vienen en el mazo)</h3>
+  <p>Mientras aprendes, quédate con el Décimo + Rose. Pero el precon trae más Doctores y compañeras para otras líneas:</p>
+  <div class="gallery" id="cmd-alt" style="margin-top:14px"></div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="panel"><h3>Noveno Doctor</h3><p>Te da un <strong>mantenimiento extra</strong> (quitas contadores más rápido). Bueno si solo quieres lanzar suspendidos cuanto antes, pero te puede arruinar el <em>timing</em> de cartas que querías conservar.</p></div>
+    <div class="panel"><h3>Undécimo + Donna</h3><p>El que mejor encaja mecánicamente, pero solo dispara al hacer daño de combate a un jugador. Necesita compañera roja: <strong>Donna Noble</strong> pega daño directo a tus rivales cuando tus criaturas reciben daño.</p></div>
+    <div class="panel"><h3>Doctor de la Guerra + Martha</h3><p>Pega daño a cualquier objetivo al atacar. Para seguir en Jeskai usa <strong>Martha Jones</strong>, que vuelve inbloqueables a ella y otra criatura al sacrificar una Pista.</p></div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">El arsenal</div>
+  <h2>Cartas clave, agrupadas por función</h2>
+
+  <h3 style="margin-top:18px">Motores de contadores y viaje en el tiempo</h3>
+  <p><em>Time Beetle</em> es tu mejor disparador repetible: diminuto pero con <em>acecho</em> (no lo bloquean criaturas mayores), y al pegar viaja en el tiempo. <em>The Face of Boe</em> te deja lanzar una carta de suspender desde la mano por su coste de suspender.</p>
+  <div class="gallery" id="cards-engine"></div>
+
+  <h3 style="margin-top:34px">Amenazas suspendidas que guardas</h3>
+  <p><em>Dinosaurs on a Spaceship</em> (Suspender 4): <strong>mantenla suspendida</strong> — cada contador que le quitas crea un Dinosaurio 2/2 con vuelo y prisa. Es una fábrica de fichas, no una carta suelta. <em>Star Whale</em> y <em>Atraxi Warden</em> son bombas que sueltas en el momento clave.</p>
+  <div class="gallery" id="cards-threats"></div>
+
+  <h3 style="margin-top:34px">Evasión y protección para Rose</h3>
+  <p>Antes de comprometer a Rose en un ataque, vuélvela inbloqueable o protégela. <em>Lightning Greaves</em> da prisa + protección, <em>Rogue's Passage</em> la hace inbloqueable, y tienes varios trucos de combate.</p>
+  <div class="gallery" id="cards-protect"></div>
+
+  <h3 style="margin-top:34px">Trucos defensivos y reinicios</h3>
+  <p>Tu supervivencia depende del <strong>faseo</strong>: <em>Gallifrey Falls // No More</em> fasea fuera todas tus criaturas para esquivar un board wipe; <em>The Pandorica</em> y <em>Out of Time</em> fasean problemas. Cuando vas por detrás, resetea con <em>Farewell</em> o <em>Everything Comes to Dust</em> — recuerda que <strong>lo suspendido sobrevive a los board wipes</strong>.</p>
+  <div class="gallery" id="cards-defense"></div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Antes de empezar</div>
+  <h2>Qué mano buscar (mulligan)</h2>
+  <p>Quédate manos con <strong>al menos dos de estas tres cosas</strong>. El mazo no hace nada sin su motor, así que no perdones manos vacías por tener tierras bonitas.</p>
+  <div class="grid g3">
+    <div class="panel"><span class="tag u">1</span><h3>Color de los 3</h3><p>Maná blanco, azul y rojo (o tierras que arreglen color + una piedra). El mazo es ávido de color.</p></div>
+    <div class="panel"><span class="tag y">2</span><h3>Aceleración</h3><p>Sol Ring, Arcane Signet, Mind Stone o un Talismán para adelantar la curva.</p></div>
+    <div class="panel"><span class="tag g">3</span><h3>Motor / Rose</h3><p>Un generador de contadores o una forma de proteger/hacer evasiva a Rose, que sale en el turno 2.</p></div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">El plan</div>
+  <h2>Turno a turno</h2>
+  <div class="timeline">
+    <div class="tl"><div class="turn">TURNOS 1–3 · Montar</div><p>Suelta aceleración de maná y baja a <strong>Rose pronto</strong> (turno 2 si puedes). Empieza a suspender cosas baratas — incluido <em>Dinosaurs on a Spaceship</em> — para tener objetivos de viaje en el tiempo. Baja <em>Time Beetle</em> si lo tienes.</p></div>
+    <div class="tl"><div class="turn">TURNOS 4–6 · Acelerar</div><p>Baja al <strong>Décimo Doctor</strong>. Ahora cada ataque tuyo añade una amenaza suspendida nueva y cada ataque de Rose la dispara con <em>Bad Wolf</em>. Hazla evasiva o protégela <strong>antes</strong> de atacar a una mesa con removal. Usa <em>Time Beetle</em> para viajar y <em>añadir</em> contadores a Rose y a lo de <em>esfumarse</em>.</p></div>
+    <div class="tl"><div class="turn">TURNOS 7+ · Rematar</div><p>Activa <em>Timey-Wimey</em> del Décimo (viaja 3 veces) para soltar de golpe el board wipe suspendido o la bomba. Cierra con daño de comandante de Rose. Si te frenan, resetea con <em>Farewell</em> / <em>Everything Comes to Dust</em> (tu material suspendido sobrevive) y vuelve a montar más rápido que ellos.</p></div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Cómo ganas</div>
+  <h2>Tus condiciones de victoria</h2>
+  <ul class="clean">
+    <li><strong>Daño de comandante con Rose Tyler (21).</strong> Plan principal y más rápido.</li>
+    <li><strong>Amenazas suspendidas en masa</strong> — Dinosaurios, Star Whale, Atraxi Warden — más un ataque generalizado.</li>
+    <li><strong>Daño directo</strong> si pilotas la variante del Undécimo + Donna o el Doctor de la Guerra + Martha.</li>
+  </ul>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Errores típicos</div>
+  <h2>Lo que hunde a los pilotos novatos</h2>
+  <ul class="clean err">
+    <li><strong>Quitar contadores a lo loco.</strong> Es por objeto: no vacíes todo a la vez o lanzarás suspendidos antes de tener maná o tablero para aprovecharlos.</li>
+    <li><strong>Olvidar que esfumarse quiere lo contrario.</strong> A <em>Flesh Duplicate</em> y compañía hay que <em>añadirles</em> contadores, no quitárselos, o se sacrifican.</li>
+    <li><strong>Atacar con Rose sin protección</strong> contra mesas con mucho removal. Vuélvela inbloqueable o dale protección antes de comprometerte.</li>
+    <li><strong>No llevar la cuenta.</strong> Hay ~20 cartas que tocan contadores. Usa dados o marcadores para no perder disparos.</li>
+    <li><strong>Borrar tu propio tablero olvidando el faseo.</strong> Antes de un <em>Farewell</em> propio o ante un wipe rival, recuerda <em>Gallifrey Falls // No More</em>.</li>
+  </ul>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Lo que pediste · matchups</div>
+  <h2>Planes contra cada tipo de mazo</h2>
+  <p class="lead">El <em>Timey-Wimey</em> es un mazo de <strong>tempo + voltron</strong>: tu reloj con Rose es rápido pero tu robo de cartas en versión de fábrica es flojo y tu interacción es limitada. La regla general: <strong>en partidas largas pierdes, en partidas rápidas ganas</strong>. Ajusta a quién tienes enfrente.</p>
+  <div class="grid g2" style="margin-top:8px">
+
+    <div class="match">
+      <h3><span class="ic">⚔️</span> Aggro / otro Voltron</h3>
+      <div class="risk"><span class="lbl">Riesgo</span><span>Te corren por debajo antes de montar el motor, o su amenaza única va más rápido que Rose.</span></div>
+      <div class="plan"><span class="lbl">Plan</span><span>No entres en carreras que pierdes. Una Rose grande también <strong>bloquea</strong> muy bien: úsala como muro defensivo mientras montas. Fasea su amenaza con <em>Out of Time</em> / <em>The Pandorica</em> para ganar turnos, y resetea con <em>Everything Comes to Dust</em> si te desbordan.</span></div>
+      <div class="keycards"><b>Cartas clave:</b> Out of Time · The Pandorica · Everything Comes to Dust · Rose como bloqueadora</div>
+    </div>
+
+    <div class="match">
+      <h3><span class="ic">🛡️</span> Control (azul, contras y removal)</h3>
+      <div class="risk"><span class="lbl">Riesgo</span><span>Te contestan a Rose una y otra vez y te ahogan en recursos a largo plazo.</span></div>
+      <div class="plan"><span class="lbl">Plan</span><span>Tu baza es que Rose <strong>solo cuesta 2</strong> (la rebajan barata) y que tus amenazas suspendidas <strong>esquivan el removal a velocidad de conjuro</strong> y sobreviven a sus wipes. Cebálos: tira amenazas menores para gastar sus contras, guarda protección (<em>Lightning Greaves</em>, <em>Run for Your Life</em>, <em>Sonic Screwdriver</em>, <em>Psychic Paper</em>) para el remate. Acumula suspendidos con el Décimo sin vaciar la mano. Paciencia.</span></div>
+      <div class="keycards"><b>Cartas clave:</b> amenazas suspendidas · Lightning Greaves · Psychic Paper · El Décimo Doctor</div>
+    </div>
+
+    <div class="match">
+      <h3><span class="ic">⚡</span> Combo</h3>
+      <div class="risk"><span class="lbl">Riesgo</span><span>Te ganan de la nada y tu stock no trae apenas contramagia ni interacción instantánea.</span></div>
+      <div class="plan"><span class="lbl">Plan</span><span>Corre. Tu reloj es rápido: <strong>mátalos con Rose antes de que ensamblen</strong>. Usa <em>Farewell</em> / <em>Everything Comes to Dust</em> para exiliar piezas del combo, y <em>The Pandorica</em> / <em>Out of Time</em> para fasear una pieza clave y comprar un turno. Presiona vidas para forzarlos a defenderse en vez de combar.</span></div>
+      <div class="keycards"><b>Cartas clave:</b> Farewell · The Pandorica · velocidad de Rose</div>
+    </div>
+
+    <div class="match">
+      <h3><span class="ic">⚖️</span> Midrange / Goodstuff</h3>
+      <div class="risk"><span class="lbl">Riesgo</span><span>Matchup parejo; ganan por ventaja de cartas en el juego largo, que es tu punto débil.</span></div>
+      <div class="plan"><span class="lbl">Plan</span><span>Gana la carrera de tempo: sé el que cierra <strong>antes</strong> con Rose. No entres en guerra de atrición. Si te quedas por detrás, usa tus wipes para resetear (tu suspendido sobrevive) y reconstruye más rápido. Exprime <em>Sally Sparrow</em> y <em>War Room</em> para no quedarte sin gasolina.</span></div>
+      <div class="keycards"><b>Cartas clave:</b> Sally Sparrow · War Room · board wipes · cierre rápido</div>
+    </div>
+
+    <div class="match">
+      <h3><span class="ic">🐝</span> Go-wide tokens / Aristócratas</h3>
+      <div class="risk"><span class="lbl">Riesgo</span><span>Te desbordan en ancho; a los aristócratas no les importa que bloquees: drenan vida igual.</span></div>
+      <div class="plan"><span class="lbl">Plan</span><span>Aquí <strong>brillan tus board wipes</strong>. <em>Farewell</em> exilia (nada de recursión), <em>Everything Comes to Dust</em> convoca y exilia lo demás (casi unilateral), <em>Out of Time</em> fasea todo. Resetea su tablero ancho y cierra con Rose <strong>por evasión</strong> (<em>Rogue's Passage</em>), sin importar cuántos bloqueadores monten.</span></div>
+      <div class="keycards"><b>Cartas clave:</b> Farewell · Everything Comes to Dust · Out of Time · Rogue's Passage</div>
+    </div>
+
+    <div class="match">
+      <h3><span class="ic">🌋</span> Big-mana / Ramp / Superfriends</h3>
+      <div class="risk"><span class="lbl">Riesgo</span><span>Sueltan bombas y planeswalkers que superan tu tablero si les das tiempo.</span></div>
+      <div class="plan"><span class="lbl">Plan</span><span>Tu velocidad les gana: la evasión + daño de comandante <strong>ignora sus muros</strong>. <em>Farewell</em> resetea su gran inversión (exilia, no vuelve), <em>Out of Time</em> / <em>The Pandorica</em> neutralizan la bomba temporalmente, y Rose evasiva castiga sus planeswalkers. No les dejes llegar al juego largo.</span></div>
+      <div class="keycards"><b>Cartas clave:</b> Farewell · Out of Time · Rose evasiva · presión temprana</div>
+    </div>
+
+    <div class="match">
+      <h3><span class="ic">🔒</span> Stax / Prison</h3>
+      <div class="risk"><span class="lbl">Riesgo</span><span>Probablemente tu peor matchup: te bloquean maná y ataques, y dependes de muchos disparos.</span></div>
+      <div class="plan"><span class="lbl">Plan</span><span>Rose es barata y resiliente: úsala como un reloj que <strong>no depende de tener gran tablero</strong>. <em>Farewell</em> vuela sus artefactos/encantamientos de stax. Identifica la pieza que más te ahoga y rómpela primero; mantén tus costes bajos suspendiendo barato.</span></div>
+      <div class="keycards"><b>Cartas clave:</b> Farewell · Rose como reloj barato · suspender low-cost</div>
+    </div>
+
+    <div class="match">
+      <h3><span class="ic">🤝</span> Mesa casual / otros precons (política)</h3>
+      <div class="risk"><span class="lbl">Riesgo</span><span>Rose es "matar a la vista": si explotas pronto, te conviertes en el archienemigo de la mesa.</span></div>
+      <div class="plan"><span class="lbl">Plan</span><span>No seas la amenaza obvia demasiado pronto. <strong>Guarda tu explosión</strong>, deja que se peguen entre ellos y cierra cuando puedas matar a alguien limpio o asegurar el remate. Usa el faseo para esquivar los wipes que lancen otros, no solo los tuyos.</span></div>
+      <div class="keycards"><b>Cartas clave:</b> Gallifrey Falls // No More · paciencia · golpe de gracia preparado</div>
+    </div>
+
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Puntos débiles</div>
+  <h2>Debilidades y cómo mitigarlas</h2>
+  <div class="grid g2">
+    <div class="panel"><h3>Demasiada dependencia de Rose</h3><p>Si la neutralizan en bucle, tu reloj se ralentiza. Mitígalo guardando protección y recordando que <strong>solo cuesta 2 relanzarla</strong>.</p></div>
+    <div class="panel"><h3>Arranque lento sin el motor</h3><p>Prioriza aceleración y piezas de contadores en el mulligan; sin ellas el mazo se queda parado.</p></div>
+    <div class="panel"><h3>Complejidad de seguimiento</h3><p>Ve despacio, anuncia disparos y marca los contadores físicamente con dados o tokens.</p></div>
+    <div class="panel"><h3>Poco robo en versión de fábrica</h3><p>Exprime <em>Sally Sparrow</em> (investigar) y <em>War Room</em> para no quedarte sin recursos en partidas largas.</p></div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Opcional</div>
+  <h2>Planechase — los 10 planos del mazo</h2>
+  <p>El precon trae 10 cartas de plano para el formato Planechase (opcional). Si jugáis Planechase de verdad, se recomienda barajarlas con los planos de los otros mazos; si no, puedes ignorarlas sin que afecte al mazo.</p>
+  <div class="panel"><p style="margin:0;color:var(--gold-soft);font-family:var(--ff-disp);font-size:.82rem;line-height:2">Amy's Home · Bad Wolf Bay · Human-Time Lord Meta-Crisis · Lake Silencio · New New York · Ood Sphere · Pompeii · Prime Minister's Cabinet Room · The Lux Foundation Library · Two Streams Facility</p></div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Chuleta rápida</div>
+  <h2>De un vistazo</h2>
+  <div class="panel" style="padding:0;overflow:hidden">
+  <table>
+    <tr><th>Situación</th><th>Qué hacer</th></tr>
+    <tr><td>Tengo a Rose en mano</td><td>Bájala pronto (turno 2 si puedes)</td></tr>
+    <tr><td>Tengo Dinosaurs on a Spaceship</td><td>Suspéndela y <strong>mantenla</strong> suspendida (fábrica de 2/2)</td></tr>
+    <tr><td>Viaje en el tiempo</td><td>Quita a lo que quieras lanzar/disparar ya; añade a Rose y a lo de esfumarse</td></tr>
+    <tr><td>Rose va a atacar</td><td>Hazla inbloqueable / protégela primero</td></tr>
+    <tr><td>Me van a borrar el tablero</td><td>Gallifrey Falls // No More para fasear tus criaturas</td></tr>
+    <tr><td>Voy por detrás</td><td>Farewell o Everything Comes to Dust (tu suspendido sobrevive)</td></tr>
+    <tr><td>Tengo 7+ manás y el Décimo</td><td>Activa Timey-Wimey: viaja 3 veces y suelta lo gordo</td></tr>
+    <tr><td>Enfrente hay control/stax</td><td>Ceba contras, guarda protección, ve a la carrera</td></tr>
+    <tr><td>Enfrente hay go-wide/aristócratas</td><td>Resetea con wipes y cierra por evasión</td></tr>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <p>Guía de pilotaje del precon <strong>Timey-Wimey</strong> · jugado tal cual sale de la caja · nivel casual (bracket ~3).</p>
+  <p class="legal">Imágenes de cartas vía Scryfall. <em>Magic: The Gathering</em> y <em>Doctor Who</em> son propiedad de Wizards of the Coast y la BBC respectivamente. Documento no oficial con fines informativos.</p>
+</footer>
+
+<script>
+const SCRY = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=normal`;
+function imgFail(img){ const c=img.closest('.mtgcard'); if(c) c.classList.add('failed'); }
+function renderCards(id, list){
+  const el = document.getElementById(id); if(!el) return;
+  el.innerHTML = list.map((c,i)=>`
+    <figure class="mtgcard" style="--i:${i}">
+      <div class="cardframe">
+        <img src="${SCRY(c.n)}" alt="${c.n}" loading="lazy" onerror="imgFail(this)">
+        <div class="ph"><span>${c.n}</span><small>imagen no disponible</small></div>
+      </div>
+      ${c.d?`<figcaption><b>${c.n}</b>${c.d}</figcaption>`:''}
+    </figure>`).join('');
+  el.querySelectorAll('.mtgcard').forEach(x=>cardObs.observe(x));
+}
+const cardObs = new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');cardObs.unobserve(e.target);}}),{threshold:.15});
+
+renderCards('cmd-main',[
+  {n:'The Tenth Doctor'}, {n:'Rose Tyler'}
+]);
+renderCards('cmd-alt',[
+  {n:'The Ninth Doctor', d:'Mantenimiento extra'},
+  {n:'The Eleventh Doctor', d:'Daño al golpear jugador'},
+  {n:'Donna Noble', d:'Compañera roja del 11º'},
+  {n:'The War Doctor', d:'Daño a cualquier objetivo'},
+  {n:'Martha Jones', d:'Compañera azul, inbloqueable'}
+]);
+renderCards('cards-engine',[
+  {n:'Time Beetle', d:'Acecho; al pegar, viaja en el tiempo'},
+  {n:'The Face of Boe', d:'Lanza suspendidos desde la mano'},
+  {n:'Clockspinning', d:'Manipula contadores'},
+  {n:'Wibbly-wobbly, Timey-wimey', d:'Carga de viaje en el tiempo'},
+  {n:'As Foretold', d:'Lanza gratis cada turno'}
+]);
+renderCards('cards-threats',[
+  {n:'Dinosaurs on a Spaceship', d:'Fábrica de Dinos 2/2 voladores'},
+  {n:'Star Whale', d:'Bomba suspendida'},
+  {n:'Atraxi Warden', d:'Amenaza que exilia al entrar'},
+  {n:'Wilfred Mott', d:'Premia añadir contadores'},
+  {n:'Kate Stewart', d:'Premia añadir contadores'}
+]);
+renderCards('cards-protect',[
+  {n:'Lightning Greaves', d:'Prisa + protección'},
+  {n:'Rogue\u2019s Passage', d:'Vuelve a Rose inbloqueable'},
+  {n:'Sonic Screwdriver', d:'Equipo de evasión/protección'},
+  {n:'Run for Your Life', d:'Truco de combate'},
+  {n:'Psychic Paper', d:'Engaña a la mesa'}
+]);
+renderCards('cards-defense',[
+  {n:'Gallifrey Falls // No More', d:'Fasea tus criaturas (anti-wipe)'},
+  {n:'The Pandorica', d:'Fasea un problema'},
+  {n:'Out of Time', d:'Fasea todo el tablero'},
+  {n:'Regenerations Restored', d:'Turno extra'},
+  {n:'Farewell', d:'Reinicio modular por exilio'},
+  {n:'Everything Comes to Dust', d:'Wipe casi unilateral'},
+  {n:'Sol Ring', d:'Aceleración explosiva'}
+]);
+
+const secObs = new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');secObs.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(s=>secObs.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timey-Wimey · Simulador de combos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#04050e;--panel:#0d1330;--panel2:#111a40;--line:rgba(120,150,230,.18);
+  --tardis:#1b3a8f;--tardis2:#2f6ad6;--glow:#5fa0ff;--gold:#e9b949;--gold-soft:#f3dd9a;
+  --text:#e8edfb;--muted:#94a0c6;--good:#54d99a;--danger:#ff6b82;
+  --ff-disp:'Orbitron',sans-serif;--ff-body:'Sora',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ff-body);color:var(--text);background:var(--void);line-height:1.6;overflow-x:hidden;min-height:100vh}
+.vortex{position:fixed;inset:-30%;z-index:-3;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%,rgba(95,160,255,.13),transparent 45%),
+  conic-gradient(from 0deg at 50% 45%,#0b1640,#15265f,#0a1438,#1a2f72,#0b1640);
+  filter:blur(9px);animation:spin 100s linear infinite}
+.vortex2{position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(circle at 18% 20%,rgba(233,185,73,.08),transparent 30%),
+  radial-gradient(circle at 82% 75%,rgba(47,106,214,.16),transparent 35%),
+  radial-gradient(circle at 50% 50%,transparent 55%,var(--void) 100%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg);opacity:0}60%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px rgba(233,185,73,.5)}50%{box-shadow:0 0 22px rgba(233,185,73,.95)}}
+@keyframes attack{0%{transform:none}30%{transform:translateY(-14px) rotate(-4deg)}100%{transform:none}}
+@keyframes flyin{from{transform:translateY(40px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{text-align:center;padding:54px 20px 26px}
+.kick{font-family:var(--ff-disp);font-size:.68rem;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+h1{font-family:var(--ff-disp);font-weight:900;font-size:clamp(2rem,7vw,3.6rem);line-height:1;
+  background:linear-gradient(100deg,#fff,var(--glow),var(--gold-soft));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--muted);max-width:580px;margin:16px auto 0;font-size:1rem}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:30px auto 6px;max-width:900px}
+.tab{font-family:var(--ff-disp);font-size:.7rem;letter-spacing:.06em;padding:11px 16px;border-radius:40px;
+  border:1px solid var(--line);background:rgba(20,30,70,.45);color:var(--muted);cursor:pointer;transition:.25s}
+.tab:hover{border-color:var(--glow);color:var(--text)}
+.tab.active{background:linear-gradient(120deg,var(--tardis),var(--tardis2));color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(47,106,214,.4)}
+
+/* combo header */
+.cinfo{text-align:center;margin:22px auto 8px;max-width:640px;min-height:62px}
+.cinfo h2{font-family:var(--ff-disp);font-weight:700;font-size:1.5rem;margin-bottom:6px}
+.cinfo .tip{color:var(--gold-soft);font-size:.9rem}
+
+/* stage */
+.board{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);
+  border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5);margin-top:10px}
+.zone{margin-bottom:14px}
+.zone:last-child{margin-bottom:0}
+.zlabel{font-family:var(--ff-disp);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.zlabel::after{content:"";flex:1;height:1px;background:var(--line)}
+.zrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;min-height:10px}
+.zone.opp .zlabel{color:var(--danger)}
+.zone.hide{display:none}
+
+/* cards */
+.ccard{width:118px;flex:0 0 auto;animation:flyin .5s both}
+.ccard.sm{width:84px}
+.cimg{position:relative;border-radius:9px;overflow:hidden;aspect-ratio:488/680;border:1px solid var(--line);
+  background:#0a0e24;box-shadow:0 8px 20px rgba(0,0,0,.5);transition:.4s}
+.cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.cph{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;
+  padding:8px;font-family:var(--ff-disp);font-size:.62rem;color:var(--gold-soft);line-height:1.3}
+.ccard.failed .cph{display:flex}
+.ccard .nm{text-align:center;font-size:.66rem;color:var(--muted);margin-top:5px;font-family:var(--ff-disp);letter-spacing:.02em}
+.ccard.attacking .cimg{animation:attack .7s}
+.ccard.lit .cimg{border-color:var(--gold);box-shadow:0 0 24px rgba(233,185,73,.6)}
+.ccard.phased .cimg{opacity:.28;filter:blur(1.5px) grayscale(.5);border-style:dashed;border-color:var(--glow)}
+.ccard.phased::after{content:"FUERA DE FASE";position:absolute}
+
+/* counter chip */
+.ctr{position:absolute;top:6px;right:6px;min-width:26px;height:26px;padding:0 5px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:.74rem;color:#2a1c00;
+  background:radial-gradient(circle at 38% 32%,var(--gold-soft),var(--gold));animation:pulse 2.4s infinite}
+.ctr.bump{animation:pop .45s}
+.ctr .h{font-size:.7rem}
+/* P/T badge */
+.pt{position:absolute;bottom:6px;right:6px;background:#0a0e24;border:1px solid var(--gold);color:var(--gold-soft);
+  font-family:var(--ff-disp);font-size:.72rem;padding:3px 8px;border-radius:8px;font-weight:700}
+.pt.bump{animation:pop .4s}
+
+/* tokens */
+.token{width:78px;flex:0 0 auto;border-radius:9px;border:1px dashed var(--good);background:rgba(84,217,154,.1);
+  padding:10px 6px;text-align:center;animation:pop .5s both}
+.token .ico{font-size:1.5rem}
+.token .tn{font-size:.58rem;color:var(--good);font-family:var(--ff-disp);margin-top:4px;letter-spacing:.04em}
+.token .tpt{font-size:.7rem;color:var(--gold-soft);font-weight:700;margin-top:2px}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:18px 0 8px}
+.btn{font-family:var(--ff-disp);font-size:.72rem;letter-spacing:.05em;padding:12px 20px;border-radius:40px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(20,30,70,.5);color:var(--text);transition:.2s;display:flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--glow)}
+.btn.play{background:linear-gradient(120deg,var(--tardis),var(--tardis2));border-color:transparent;color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* step text */
+.steplog{background:rgba(8,12,30,.6);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:12px;min-height:76px}
+.steplog .sn{font-family:var(--ff-disp);font-size:.62rem;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+.steplog .st{color:#e3eaff;font-size:1rem;margin-top:6px}
+.steplog .st b{color:#fff}.steplog .st em{color:var(--glow);font-style:normal;font-weight:600}
+
+/* damage meter */
+.meter{margin-top:14px;display:flex;align-items:center;gap:14px}
+.meter .lab{font-family:var(--ff-disp);font-size:.62rem;letter-spacing:.1em;color:var(--muted);white-space:nowrap;text-transform:uppercase}
+.bar{flex:1;height:14px;border-radius:10px;background:rgba(255,255,255,.06);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,var(--tardis2),var(--gold));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.meter .val{font-family:var(--ff-disp);font-weight:700;color:var(--gold-soft);font-size:.86rem;white-space:nowrap}
+.meter.lethal .val{color:var(--danger);animation:pulse 1s infinite}
+
+footer{text-align:center;padding:40px 20px 60px;color:var(--muted);font-size:.8rem}
+.legal{max-width:620px;margin:10px auto 0;font-size:.72rem;opacity:.7}
+::selection{background:var(--gold);color:#1a1200}
+</style>
+</head>
+<body>
+<div class="vortex"></div><div class="vortex2"></div>
+
+<header>
+  <div class="kick">Timey-Wimey · Doctor Who</div>
+  <h1>Simulador de combos</h1>
+  <p>Elige un combo, dale a reproducir y observa cómo entran las cartas, aparecen los <strong>contadores de tiempo</strong> y crece Rose, paso a paso.</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="cinfo" id="cinfo"></div>
+  <div class="controls">
+    <button class="btn play" id="btnPlay">▶ Reproducir</button>
+    <button class="btn" id="btnNext">⏭ Siguiente paso</button>
+    <button class="btn" id="btnReset">↻ Reiniciar</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steplog"><div class="sn" id="stepN">Listo</div><div class="st" id="stepT">Pulsa <b>Reproducir</b> o avanza paso a paso.</div></div>
+  <div class="meter" id="meter" style="display:none">
+    <span class="lab">Daño de comandante</span>
+    <div class="bar"><i id="barFill"></i></div>
+    <span class="val" id="barVal">0 / 21</span>
+  </div>
+</div>
+
+<footer>
+  <p>Simulador didáctico del precon <strong>Timey-Wimey</strong>. Los valores reflejan el funcionamiento real de las cartas.</p>
+  <p class="legal">Imágenes de cartas vía Scryfall. <em>Magic: The Gathering</em> y <em>Doctor Who</em> son propiedad de Wizards of the Coast y la BBC. Documento no oficial, fines informativos.</p>
+</footer>
+
+<script>
+const SCRY = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=normal`;
+function cFail(img){const c=img.closest('.ccard');if(c)c.classList.add('failed');}
+
+const board = document.getElementById('board');
+const stepN = document.getElementById('stepN'), stepT = document.getElementById('stepT');
+const meter = document.getElementById('meter'), barFill = document.getElementById('barFill'), barVal = document.getElementById('barVal');
+
+/* ---------- DOM helpers ---------- */
+function zone(label, cls=''){ 
+  const z=document.createElement('div'); z.className='zone '+cls;
+  z.innerHTML=`<div class="zlabel">${label}</div><div class="zrow"></div>`;
+  board.appendChild(z); return z.querySelector('.zrow');
+}
+function card(row,name,{small=false,pt=null,ctr=null,label=null}={}){
+  const c=document.createElement('div'); c.className='ccard'+(small?' sm':'');
+  c.innerHTML=`<div class="cimg"><img src="${SCRY(name)}" alt="${name}" onerror="cFail(this)"><div class="cph">${label||name}</div>
+    ${ctr!=null?`<div class="ctr"><span class="h">⏳</span><span class="cv">${ctr}</span></div>`:''}
+    ${pt!=null?`<div class="pt">${pt}</div>`:''}</div>
+    <div class="nm">${label||name}</div>`;
+  c._ctr = ctr; row.appendChild(c); return c;
+}
+function token(row,label,pt){
+  const t=document.createElement('div'); t.className='token';
+  t.innerHTML=`<div class="ico">🦕</div><div class="tn">${label}</div><div class="tpt">${pt}</div>`;
+  row.appendChild(t); return t;
+}
+function setCtr(c,n){ c._ctr=n; const e=c.querySelector('.cv'); if(e){e.textContent=n; const b=c.querySelector('.ctr'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');} }
+function addCtr(c,n){ setCtr(c,(c._ctr||0)+n); }
+function setPT(c,p,t){ const e=c.querySelector('.pt'); if(e){e.textContent=p+'/'+t; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump');} }
+function lit(c,on=true){ c.classList.toggle('lit',on); }
+function attack(c){ c.classList.remove('attacking'); void c.offsetWidth; c.classList.add('attacking'); }
+function phase(c,on=true){ c.classList.toggle('phased',on); }
+function setDmg(n,lethal=false){ meter.style.display='flex'; const pct=Math.min(100,n/21*100); barFill.style.width=pct+'%';
+  barVal.textContent = lethal? '¡LETAL! '+n+' / 21' : n+' / 21'; meter.classList.toggle('lethal',lethal||n>=21); }
+
+/* ---------- combos ---------- */
+const COMBOS = {
+
+motor:{ label:'⚙️ El motor', title:'El motor: Allons-y! + Bad Wolf',
+  tip:'El Décimo siembra cartas suspendidas; Rose las cuenta y crece. Tu reloj para ganar.',
+  build(){ const c={dmg:0,susp:2};
+    const m=zone('Tu campo de batalla');
+    c.rose=card(m,'Rose Tyler',{pt:'2/2',ctr:0}); c.ten=card(m,'The Tenth Doctor',{pt:'3/5'});
+    c.ex=zone('Exilio · cartas suspendidas');
+    card(c.ex,'Star Whale',{small:true,ctr:2}); card(c.ex,'Atraxi Warden',{small:true,ctr:1});
+    return c; },
+  steps:[
+    {n:'Ataque 1',t:'Declaras a <b>Rose</b> como atacante. Saltan dos disparos: <em>Allons-y!</em> del Décimo y <em>Bad Wolf</em> de Rose. Ordénalos: primero Allons-y.',run(c){attack(c.rose);lit(c.rose);}},
+    {n:'Allons-y!',t:'El Décimo exilia del tope hasta una no-tierra, le pone <em>3 contadores</em> y le da suspender. Ya tienes <b>3 cartas suspendidas</b>.',run(c){card(c.ex,'Sibylline Soothsayer',{small:true,ctr:3});c.susp=3;}},
+    {n:'Bad Wolf',t:'Rose recibe un contador por <b>cada carta suspendida</b> que tengas: 3 suspendidas → <em>+3 contadores</em>. Rose pasa de 2/2 a <b>5/5</b>.',run(c){addCtr(c.rose,3);setPT(c.rose,5,5);}},
+    {n:'Daño',t:'Rose conecta: <b>5 de daño de comandante</b>.',run(c){c.dmg+=5;setDmg(c.dmg);lit(c.rose,false);}},
+    {n:'Ataque 2',t:'Turno siguiente. Vuelves a atacar: <em>Allons-y!</em> suspende otra carta → <b>4 suspendidas</b>.',run(c){attack(c.rose);lit(c.rose);card(c.ex,'Run for Your Life',{small:true,ctr:3});c.susp=4;}},
+    {n:'Bad Wolf',t:'Ahora cuenta 4 suspendidas → <em>+4 contadores</em>. Rose tiene 7 contadores: <b>9/9</b>.',run(c){addCtr(c.rose,4);setPT(c.rose,9,9);}},
+    {n:'Daño',t:'Pega <b>9</b>. Llevas <b>14 de 21</b>. Un tercer ataque es letal.',run(c){c.dmg+=9;setDmg(c.dmg);lit(c.rose,false);}},
+    {n:'Remate',t:'<b>Tercer ataque:</b> 5 suspendidas → +5 → Rose 14/14. 14 + 14 supera los 21. <em>Partida cerrada.</em>',run(c){attack(c.rose);c.dmg+=14;setDmg(c.dmg,true);}}
+  ]},
+
+beetle:{ label:'🪲 Time Beetle', title:'Time Beetle: el grifo de contadores',
+  tip:'Acecho = casi imposible de bloquear. Cada golpe te deja elegir AÑADIR o QUITAR contadores.',
+  build(){ const c={};
+    const m=zone('Tu campo de batalla');
+    c.beetle=card(m,'Time Beetle'); c.rose=card(m,'Rose Tyler',{pt:'5/5',ctr:3});
+    c.flesh=card(m,'Flesh Duplicate',{ctr:1,label:'Flesh Duplicate'});
+    c.ex=zone('Exilio · suspendido'); c.dino=card(c.ex,'Dinosaurs on a Spaceship',{small:true,ctr:4});
+    c.tk=zone('Fichas','hide');
+    return c; },
+  steps:[
+    {n:'Ataque',t:'<b>Time Beetle</b> ataca. Tiene <em>acecho</em>: no lo bloquean criaturas de mayor fuerza, así que conecta casi siempre.',run(c){attack(c.beetle);lit(c.beetle);}},
+    {n:'Disparo',t:'Al hacer daño de combate, <em>viajas en el tiempo</em>: objeto por objeto eliges <b>añadir</b>, <b>quitar</b> o nada. Aquí está la decisión clave del mazo.',run(c){lit(c.beetle,false);}},
+    {n:'Modo agresivo',t:'¿Quieres rematar? <b>Añade</b> un contador a Rose (sube a 6/6) y a <b>Flesh Duplicate</b> (esfumarse): así no se sacrifica este turno.',run(c){addCtr(c.rose,1);setPT(c.rose,6,6);addCtr(c.flesh,1);}},
+    {n:'Modo control',t:'¿Prefieres munición? En otro golpe puedes <b>quitar</b> un contador de <b>Dinosaurs on a Spaceship</b> (4→3) → nace un Dino 2/2 volador con prisa.',run(c){setCtr(c.dino,3);c.tk.parentElement.classList.remove('hide');token(c.tk,'Dino · vuelo + prisa','2/2');}},
+    {n:'La idea',t:'Mismo bicho, dos planes: <em>añadir</em> para engordar y conservar, <em>quitar</em> para soltar amenazas. Tú decides según la mesa.',run(c){lit(c.beetle,true);}}
+  ]},
+
+dinos:{ label:'🦕 Dinosaurs', title:'Dinosaurs on a Spaceship: la fábrica',
+  tip:'Suspender 4. Cada contador QUITADO = un Dino. Mantenla suspendida y ordéñala.',
+  build(){ const c={};
+    c.ex=zone('Exilio · suspendido'); c.dino=card(c.ex,'Dinosaurs on a Spaceship',{ctr:4});
+    c.tk=zone('Fichas de Dinosaurio'); c.field=zone('Campo de batalla','hide');
+    return c; },
+  steps:[
+    {n:'Suspender 4',t:'La suspendes pagando <b>3RW</b>: va al exilio con <em>4 contadores</em> de tiempo. No la lances aún.',run(c){lit(c.dino);}},
+    {n:'Quitas 1',t:'En tu mantenimiento (o con un viaje en el tiempo) <b>quitas un contador</b> (4→3). Al hacerlo, <em>nace un Dino 2/2 volador con prisa</em>.',run(c){setCtr(c.dino,3);token(c.tk,'Dino','2/2');}},
+    {n:'Ordeña',t:'Con <b>Time Beetle</b> o el triple viaje del Décimo quitas más contadores → más Dinos (3→1). Un ataque aéreo cada turno gratis.',run(c){setCtr(c.dino,1);token(c.tk,'Dino','2/2');token(c.tk,'Dino','2/2');}},
+    {n:'Último contador',t:'Al quitar el <b>último</b> contador: nace el Dino final <em>y</em> puedes lanzar el cuerpo: un <b>7/7</b> con vigilancia y arrollar que da +1/+1 a tus Dinos.',run(c){setCtr(c.dino,0);token(c.tk,'Dino','2/2');c.field.parentElement.classList.remove('hide');card(c.field,'Dinosaurs on a Spaceship',{pt:'7/7',label:'Dinos (7/7)'});}},
+    {n:'Anthem',t:'El 7/7 sube a todos tus Dinos: tus fichas pasan a <b>3/3</b> con vuelo. De una carta han salido cuatro voladores y un anthem.',run(c){c.tk.querySelectorAll('.tpt').forEach(e=>e.textContent='3/3');}}
+  ]},
+
+triple:{ label:'⏱️ Timey-Wimey', title:'Timey-Wimey: el turno explosivo',
+  tip:'7 manás, a velocidad de conjuro: viajas en el tiempo TRES veces seguidas. El turno de soltarlo todo.',
+  build(){ const c={};
+    const m=zone('Tu campo de batalla'); c.ten=card(m,'The Tenth Doctor',{pt:'3/5'});
+    c.ex=zone('Exilio · suspendido'); c.whale=card(c.ex,'Star Whale',{ctr:3}); c.dino=card(c.ex,'Dinosaurs on a Spaceship',{ctr:4});
+    c.tk=zone('Resultado','hide');
+    return c; },
+  steps:[
+    {n:'Activas',t:'Pagas <b>7</b> con el Décimo: <em>Timey-Wimey</em>. Vas a viajar en el tiempo tres veces, una detrás de otra.',run(c){lit(c.ten);}},
+    {n:'Viaje 1',t:'Quitas un contador de <b>Star Whale</b> (3→2) y uno de <b>Dinosaurs</b> (4→3) → nace un Dino.',run(c){setCtr(c.whale,2);setCtr(c.dino,3);c.tk.parentElement.classList.remove('hide');token(c.tk,'Dino','2/2');}},
+    {n:'Viaje 2',t:'Otra vez: Star Whale 2→1, Dinosaurs 3→2 → otro Dino.',run(c){setCtr(c.whale,1);setCtr(c.dino,2);token(c.tk,'Dino','2/2');}},
+    {n:'Viaje 3',t:'Última: Star Whale <b>1→0</b> → la lanzas <em>gratis</em>. Dinosaurs 2→1 → otro Dino.',run(c){setCtr(c.whale,0);setCtr(c.dino,1);token(c.tk,'Dino','2/2');card(c.tk,'Star Whale',{pt:'?/?',label:'Star Whale (gratis)'});}},
+    {n:'Resultado',t:'En un solo turno: <b>Star Whale en juego + 3 Dinos voladores</b>, sin gastar de la mano. Por eso guardas las cosas suspendidas hasta tener el Décimo.',run(c){lit(c.ten,false);}}
+  ]},
+
+gallifrey:{ label:'🛡️ Gallifrey Falls', title:'Gallifrey Falls // No More: esquivar el board wipe',
+  tip:'El faseo no es destrucción ni exilio: tus criaturas “desaparecen” un instante y vuelven intactas.',
+  build(){ const c={};
+    const m=zone('Tu campo de batalla'); c.rose=card(m,'Rose Tyler',{pt:'9/9',ctr:7}); c.beetle=card(m,'Time Beetle');
+    c.opp=zone('Rival','opp');
+    return c; },
+  steps:[
+    {n:'Amenaza',t:'El rival lanza un <b>board wipe</b>: “destruye todas las criaturas”. Tu Rose 9/9 y tu Time Beetle están en peligro.',run(c){card(c.opp,'Wrath of God',{label:'Board wipe rival'});c.opp.querySelector('.ccard').classList.add('lit');}},
+    {n:'Respuesta',t:'En respuesta lanzas <b>Gallifrey Falls // No More</b>: <em>fasea fuera todas tus criaturas</em>.',run(c){phase(c.rose);phase(c.beetle);}},
+    {n:'Resuelve',t:'El board wipe resuelve, pero tus criaturas están <b>fuera de fase</b>: el juego actúa como si no existieran. <em>No las toca.</em>',run(c){c.opp.querySelector('.ccard').classList.remove('lit');c.opp.querySelector('.ccard').style.opacity=.4;}},
+    {n:'Vuelven',t:'En tu próximo turno reaparecen <b>intactas</b>, con sus contadores: Rose sigue siendo <b>9/9</b>. Has esquivado el wipe sin perder nada.',run(c){phase(c.rose,false);phase(c.beetle,false);lit(c.rose);}}
+  ]}
+
+};
+
+/* ---------- engine ---------- */
+let current='motor', ctx=null, idx=0, playing=false, ptimer=null;
+const tabsEl=document.getElementById('tabs'), cinfo=document.getElementById('cinfo');
+const btnPlay=document.getElementById('btnPlay'), btnNext=document.getElementById('btnNext'), btnReset=document.getElementById('btnReset');
+
+Object.keys(COMBOS).forEach(k=>{
+  const b=document.createElement('button'); b.className='tab'+(k===current?' active':''); b.textContent=COMBOS[k].label;
+  b.onclick=()=>{current=k;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));b.classList.add('active');load();};
+  tabsEl.appendChild(b);
+});
+
+function load(){
+  stopPlay(); board.innerHTML=''; idx=0;
+  const c=COMBOS[current]; cinfo.innerHTML=`<h2>${c.title}</h2><div class="tip">${c.tip}</div>`;
+  ctx=c.build();
+  meter.style.display=current==='motor'?'flex':'none'; meter.classList.remove('lethal');
+  if(current==='motor'){barFill.style.width='0';barVal.textContent='0 / 21';}
+  stepN.textContent='Listo'; stepT.innerHTML='Pulsa <b>Reproducir</b> o avanza con <b>Siguiente paso</b>.';
+  btnNext.disabled=false; btnPlay.disabled=false; btnPlay.textContent='▶ Reproducir';
+}
+function doStep(){
+  const steps=COMBOS[current].steps;
+  if(idx>=steps.length){stopPlay();btnNext.disabled=true;return false;}
+  const s=steps[idx]; s.run(ctx);
+  stepN.textContent='Paso '+(idx+1)+' / '+steps.length+' · '+s.n; stepT.innerHTML=s.t;
+  idx++;
+  if(idx>=steps.length){btnNext.disabled=true;}
+  return true;
+}
+function play(){
+  if(idx>=COMBOS[current].steps.length){load();}
+  playing=true; btnPlay.textContent='⏸ Pausar'; btnNext.disabled=true;
+  const tick=()=>{ if(!playing)return; const ok=doStep(); if(ok&&idx<COMBOS[current].steps.length){ptimer=setTimeout(tick,1900);} else {stopPlay();} };
+  ptimer=setTimeout(tick,250);
+}
+function stopPlay(){ playing=false; clearTimeout(ptimer); btnPlay.textContent='▶ Reproducir'; if(idx<COMBOS[current].steps.length)btnNext.disabled=false; }
+
+btnPlay.onclick=()=>{ playing?stopPlay():play(); };
+btnNext.onclick=()=>{ stopPlay(); doStep(); };
+btnReset.onclick=load;
+load();
+</script>
+</body>
+</html>

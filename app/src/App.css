@@ -1,0 +1,60 @@
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 22px;
+  background: rgba(6, 9, 24, 0.72);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--ff-disp);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+.brand-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+.navtabs {
+  display: flex;
+  gap: 8px;
+}
+.navtab {
+  font-family: var(--ff-disp);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  padding: 9px 16px;
+  border-radius: 40px;
+  border: 1px solid var(--line);
+  background: rgba(20, 30, 70, 0.45);
+  color: var(--muted);
+  cursor: pointer;
+  transition: 0.2s;
+}
+.navtab:hover {
+  border-color: var(--glow);
+  color: var(--text);
+}
+.navtab.active {
+  background: linear-gradient(120deg, var(--tardis), var(--tardis2));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(47, 106, 214, 0.4);
+}
